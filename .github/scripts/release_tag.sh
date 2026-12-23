@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Aptix Bio. All rights reserved.
 #
-# The release's name, counted, never written by hand (Eclipse2's
-# tools/next_release_tag.sh, after Ryan's "We'll want auto-tagging",
-# 2026-11-15). The WPE version is the one the manifest pins
+# The release's name, counted, never written by hand, so it cannot be
+# mistyped or reused. The WPE version is the one the manifest pins
 # (wpewebkit-<version>.tar.xz), and the build number counts the tags
 # v<version>-<n> already made: a WPE bump starts at 1, a rebuild of the same
 # WPE (a new runtime, a changed option) takes the next. Run from the

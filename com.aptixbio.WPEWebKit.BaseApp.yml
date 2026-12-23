@@ -2,7 +2,7 @@
 #
 # WPE WebKit with its WPEPlatform, built once per architecture as a Flatpak
 # BaseApp that Iris Slide Viewer's Flatpak builds on (Aptix-Bio/Iris-Core,
-# host/linux/flatpak; Q50 amended 2026-11-14, Ryan: "Keep WPE"). No Flatpak
+# host/linux/flatpak). No Flatpak
 # runtime carries WPE, so building it here, on CI runners and only when its pin
 # moves, keeps WebKit's hours-long compile out of every app build.
 #

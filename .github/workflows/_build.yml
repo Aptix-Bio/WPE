@@ -55,11 +55,12 @@ jobs:
         run: .github/scripts/baseapp.sh "$ARCH" packages
 
       # ── The compiler cache, before anything compiles ──
-      # One entry per run, the newest of this architecture restored by prefix.
+      # One entry per run attempt, since an entry cannot be overwritten and a re-run
+      # keeps its run's ID; the newest of this architecture is restored by prefix.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: _work/state/ccache
-          key: wpe-ccache-${{ inputs.arch }}-${{ github.run_id }}
+          key: wpe-ccache-${{ inputs.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: wpe-ccache-${{ inputs.arch }}-
 
       # ── Build ──
@@ -71,7 +72,7 @@ jobs:
         if: always() && steps.build.outcome != 'skipped'
         with:
           path: _work/state/ccache
-          key: wpe-ccache-${{ inputs.arch }}-${{ github.run_id }}
+          key: wpe-ccache-${{ inputs.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Compiler cache statistics
         if: always() && steps.build.outcome != 'skipped'
         run: .github/scripts/baseapp.sh "$ARCH" cache-stats

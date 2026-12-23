@@ -1,12 +1,12 @@
 # CI Runners — WPE WebKit BaseApp
 
-Ryan's rules for runners (`../Arbiter/directives/ci_runners.md`, applied as
-Eclipse2-Digital-Edition and Iris-Core apply them), restated here so this
-repository stands alone, each with where it lives in `.github/`. Read this
+The rules this repository's runners follow, as Iris-Core applies them,
+restated here so this repository stands alone, each with where it lives in
+`.github/`. Read this
 before writing or changing a workflow.
 
 This repository is public, partly so its standard GitHub-hosted runners are
-free (Ryan, 2026-11-15; it holds nothing proprietary): 4
+free (it holds nothing proprietary): 4
 CPUs, 16 GB of memory and a 14 GB SSD, x86_64 (`ubuntu-24.04`) and arm64
 (`ubuntu-24.04-arm`) (GitHub's runner reference and billing pages, read
 2026-11-15). A runner still does only work whose result is wanted, and never
@@ -28,7 +28,7 @@ the same work twice: one WebKit build takes hours.
 |---|---|
 | A module (`workflow_call` only) starts with `_`; an entry point does not | `_build.yml` (one architecture) and `_build-release.yml` (both, then the Release) are modules; `ci.yml` and `release.yml` are entry points. Composite actions, when there are any, are modules too |
 | One reusable workflow per build, called per architecture | `_build.yml`, called by `ci.yml` and `_build-release.yml` once per architecture, with what differs as inputs (the release's tag, the bundle's retention) |
-| Tags are counted, never typed (Ryan, 2026-11-15: "We'll want auto-tagging") | `release.yml`'s `tag` job tags `v<WPE version>-<build>`: the version the manifest pins, the build number one more than that version's highest tag (`.github/scripts/release_tag.sh`, tested by `tests/test_release_tag.py`), as Eclipse2's `tools/next_release_tag.sh` counts its builds |
+| Tags are counted, never typed, so a release's name cannot be mistyped or reused | `release.yml`'s `tag` job tags `v<WPE version>-<build>`: the version the manifest pins, the build number one more than that version's highest tag (`.github/scripts/release_tag.sh`, tested by `tests/test_release_tag.py`) |
 | Commands in a script, not YAML | `.github/scripts/baseapp.sh`, one phase a step (`packages`, `build`, `cache-stats`, `check`, `bundle`); shellcheck-clean, runnable outside a runner |
 | Prebuilt over built | The Freedesktop SDK and its LLVM extension come prebuilt from Flathub, and flatpak-builder from this repository's release `flatpak-builder-1.4.12-1` (built once from upstream's source, since Flathub deletes its old builds); WPE is built here precisely so Iris-Core's builds get it prebuilt |
 
@@ -36,7 +36,7 @@ the same work twice: one WebKit build takes hours.
 
 | Rule | Here |
 |---|---|
-| Caches in GitHub's cache | The compiler cache (ccache, through flatpak-builder) is one GitHub cache entry per run and architecture, `wpe-ccache-<arch>-<run id>`, the newest restored by its prefix. A cache belongs to the ref that saved it, so a pull request reads its own and `main`'s, and only a release on `main` fills `main`'s. The workflows hold no cloud credential |
+| Caches in GitHub's cache | The compiler cache (ccache, through flatpak-builder) is one GitHub cache entry per run attempt and architecture, `wpe-ccache-<arch>-<run id>-<attempt>`, the newest restored by its prefix; the attempt is in the key because an entry cannot be overwritten and a re-run keeps its run's ID. A cache belongs to the ref that saved it, so a pull request reads its own and `main`'s, and only a release on `main` fills `main`'s. The workflows hold no cloud credential. **What it costs:** GitHub deletes an entry not read for 7 days and holds 10 GB a repository by default, evicting the oldest past that ([GitHub's dependency caching reference](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching), usage limits and eviction policy). Releases come only when the WPE pin moves, usually further apart than 7 days, so most release builds start cold; a pull request's later runs within a week reuse its earlier ones. That is accepted for a build that runs only on a version change |
 | Restore first, save as soon as filled; partial work with `always()` | `_build.yml`: restored before the build; saved right after it under `always()`. The build step's timeout (300 minutes) is shorter than the job's (345), so a build that runs long still saves what it compiled |
 | Keys from content | A WPE pin bump changes the sources ccache hashes; ccache itself keys each object by its preprocessed source and flags, so one cache line per architecture serves every release |
 | Keep what passed, briefly; every upload names its retention | A pull request's bundles: 2 days. A release's: 1 day, until the Release has them |

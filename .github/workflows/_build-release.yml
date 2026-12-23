@@ -7,7 +7,7 @@
 # _build.yml from the tag, side by side, writing main's compiler cache; then one
 # job checks both bundles against their SHA-256s, attests their provenance and
 # attaches them to the tag's GitHub Release. `workflow_call` only, so a release
-# builds from nowhere but release.yml (Eclipse2's _build-release.yml).
+# builds from nowhere but release.yml.
 #
 #   build (x86_64) ─┐
 #                   ├─> publish ──> Release v<WPE version>-<build>

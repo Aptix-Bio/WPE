@@ -78,7 +78,7 @@ jobs:
     with:
       arch: ${{ matrix.arch }}
       runner: ${{ matrix.runner }}
-      # A pull request's bundles, to try before merging (Eclipse2's rule: two days).
+      # A pull request's bundles, kept two days: long enough to try before merging.
       retention-days: 2
 
   ci-result:

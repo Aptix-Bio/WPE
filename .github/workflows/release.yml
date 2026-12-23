@@ -1,10 +1,10 @@
 # Copyright (c) 2026 Aptix Bio. All rights reserved.
 #
-# The only way a release is made (Eclipse2's release.yml): run by hand from
-# main, it tags the commit with the next counted tag, v<WPE version>-<build>
-# (.github/scripts/release_tag.sh; Ryan, 2026-11-15: "We'll want
-# auto-tagging"), then builds and publishes it through _build-release.yml in
-# this same run. Nothing is typed: the version is the one the manifest pins,
+# The only way a release is made: run by hand from main, it tags the commit
+# with the next counted tag, v<WPE version>-<build>
+# (.github/scripts/release_tag.sh), then builds and publishes it through
+# _build-release.yml in this same run. Nothing is typed, so no release's name
+# can be mistyped or reused: the version is the one the manifest pins,
 # and the build number counts that version's tags. The tag is pushed with
 # GITHUB_TOKEN, which starts no workflow, and a ruleset refuses tags made any
 # other way, so nothing else can start a release build. A failed build is

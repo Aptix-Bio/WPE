@@ -57,9 +57,8 @@ ccache_sdk() { flatpak run --user --filesystem="$state/ccache" --env=CCACHE_DIR=
 # LLVM extension add about 3 GB, the cache and the bundle about 3 GB more.
 needed_gb=25
 
-# apt with one retry through a mirror outside ubuntu.com, as Eclipse2's
-# release_target.sh does after a runner's DNS resolved no *.ubuntu.com host for
-# over an hour (2026-11-11). kernel.org carries no ubuntu-ports, so an arm64
+# apt with one retry through a mirror outside ubuntu.com, since a runner's DNS
+# has been seen to resolve no *.ubuntu.com host for over an hour (2026-11-11). kernel.org carries no ubuntu-ports, so an arm64
 # runner's ports.ubuntu.com source stays as it is.
 fallback_mirror=http://mirrors.edge.kernel.org/ubuntu/
 apt_try() { sudo apt-get update -q && sudo apt-get install -y --no-install-recommends "$@"; }
@@ -109,7 +108,7 @@ check)
 bundle)
     mkdir -p "$out"
     flatpak build-bundle --arch="$arch" "$repo" "$bundle" "$id" "$branch"
-    # A Release asset is at most 2 GiB (Eclipse2's release_export.sh checks the same).
+    # A Release asset is at most 2 GiB.
     size=$(stat -c %s "$bundle")
     [ "$size" -gt 0 ] && [ "$size" -lt $((2 << 30)) ] || { echo "baseapp.sh: $bundle is $size bytes" >&2; exit 1; }
     (cd "$out" && sha256sum "$(basename "$bundle")" > "$(basename "$bundle").sha256")
