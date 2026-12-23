@@ -75,7 +75,7 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(any("libX11" in p for p in self.problems(readelf=fake_readelf(dynamic=dynamic))))
 
     def test_a_dangling_library_fails(self) -> None:
-        # Iris-Core's Flatpak, 2026-11-14: a later module's cleanup deleted the library, its links left.
+        # Iris Slide Viewer's Flatpak, 2026-11-14: a later module's cleanup deleted the library, its links left.
         baseapp(self.root)
         (self.root / "files/lib/libWPEWebKit-2.0.so.1.11.5").unlink()
         self.assertTrue(any("libWPEWebKit-2.0.so.1" in p for p in self.problems()))
