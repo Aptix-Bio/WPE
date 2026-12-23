@@ -34,11 +34,14 @@ branch=$(sed -n "s/^branch: '\(.*\)'$/\1/p" "$manifest")
 work=${WORK:-$PWD/_work}
 state=$work/state builddir=$work/build repo=$work/repo out=$PWD/out
 bundle=$out/$id-$release-$arch.flatpak
-# Flathub's flatpak-builder, pinned by commit per architecture (flatpak
-# remote-info flathub org.flatpak.Builder, both dated 2026-11-04, read 2026-11-15).
+# Flathub's flatpak-builder 1.4.12, pinned by commit per architecture (flatpak
+# remote-info --log flathub org.flatpak.Builder//stable, both dated 2026-12-18,
+# read 2026-12-23). Flathub deletes old builds: that day its log listed the
+# last nine, back to 2026-11-29, and the x86_64 pin of 2026-11-04 answered
+# "Server returned status 404", so a pin moves to a build Flathub still serves.
 declare -A builder_commit=(
-    [x86_64]=50461ee00afa8ae6b133762447dcff6348781568ebebaf0293eed8242f79f20a
-    [aarch64]=407fe008ab96d6b9e199d01c95523bef08341090be6e300f2717d7858890db57
+    [x86_64]=ab7228c7a3d54befa26a0b822a22c6b9762908b37ce08f3e438a8aec01a55d59
+    [aarch64]=e74e20971540cb45d7af1a1e97db86849ae41bf6e280276f911a17fd620c2e96
 )
 # In a session bus of its own: the builder is sandboxed and installs the SDK
 # through D-Bus, and a runner has no session bus ("Cannot autolaunch D-Bus
