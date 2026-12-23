@@ -56,7 +56,7 @@ jobs:
     needs: tag
     permissions:
       contents: write       # the Release
-      id-token: write       # the compiler cache (_cloud) and the attestation's certificate
+      id-token: write       # the attestation's certificate
       attestations: write
     uses: ./.github/workflows/_build-release.yml
     with:

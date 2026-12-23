@@ -26,26 +26,26 @@ the same work twice: one WebKit build takes hours.
 
 | Rule | Here |
 |---|---|
-| A module (`workflow_call` only) starts with `_`; an entry point does not | `_build.yml` (one architecture) and `_build-release.yml` (both, then the Release) are modules; `ci.yml` and `release.yml` are entry points. Composite actions are modules too: `.github/actions/_cloud` |
-| One reusable workflow per build, called per architecture | `_build.yml`, called by `ci.yml` and `_build-release.yml` once per architecture, with what differs as inputs (the cache's access, the release's tag, the bundle's retention) |
+| A module (`workflow_call` only) starts with `_`; an entry point does not | `_build.yml` (one architecture) and `_build-release.yml` (both, then the Release) are modules; `ci.yml` and `release.yml` are entry points. Composite actions, when there are any, are modules too |
+| One reusable workflow per build, called per architecture | `_build.yml`, called by `ci.yml` and `_build-release.yml` once per architecture, with what differs as inputs (the release's tag, the bundle's retention) |
 | Tags are counted, never typed (Ryan, 2026-11-15: "We'll want auto-tagging") | `release.yml`'s `tag` job tags `v<WPE version>-<build>`: the version the manifest pins, the build number one more than that version's highest tag (`.github/scripts/release_tag.sh`, tested by `tests/test_release_tag.py`), as Eclipse2's `tools/next_release_tag.sh` counts its builds |
-| Commands in a script, not YAML | `.github/scripts/baseapp.sh`, one phase a step (`packages`, `cache-restore`, `build`, `cache-save`, `check`, `bundle`); shellcheck-clean, runnable outside a runner |
-| Prebuilt over built | The Freedesktop SDK, its LLVM extension and Flathub's `org.flatpak.Builder` come prebuilt; WPE is built here precisely so Iris-Core's builds get it prebuilt |
+| Commands in a script, not YAML | `.github/scripts/baseapp.sh`, one phase a step (`packages`, `build`, `cache-stats`, `check`, `bundle`); shellcheck-clean, runnable outside a runner |
+| Prebuilt over built | The Freedesktop SDK and its LLVM extension come prebuilt from Flathub, and flatpak-builder from this repository's release `flatpak-builder-1.4.12-1` (built once from upstream's source, since Flathub deletes its old builds); WPE is built here precisely so Iris-Core's builds get it prebuilt |
 
 ## Caches
 
 | Rule | Here |
 |---|---|
-| Shared caches in a bucket, not GitHub's | The compiler cache (ccache, through flatpak-builder) is one archive per architecture in `gs://iris-core-sccache/wpe/`, behind the same workload identity federation as Iris-Core's caches (`_cloud`). Pull requests write only under `pr/`, which `main` and releases never read; only `release.yml` on `main` writes `wpe/` |
-| Restore first, save as soon as filled; partial work with `always()` | `_build.yml`: restored before the build; saved right after it under `always()`, after a second sign-in (the first token lasts an hour). The build step's timeout (300 minutes) is shorter than the job's (345), so a build that runs long still saves what it compiled |
-| Keys from content | A WPE pin bump changes the sources ccache hashes; ccache itself keys each object by its preprocessed source and flags, so one archive per architecture serves every release |
+| Caches in GitHub's cache | The compiler cache (ccache, through flatpak-builder) is one GitHub cache entry per run and architecture, `wpe-ccache-<arch>-<run id>`, the newest restored by its prefix. A cache belongs to the ref that saved it, so a pull request reads its own and `main`'s, and only a release on `main` fills `main`'s. The workflows hold no cloud credential |
+| Restore first, save as soon as filled; partial work with `always()` | `_build.yml`: restored before the build; saved right after it under `always()`. The build step's timeout (300 minutes) is shorter than the job's (345), so a build that runs long still saves what it compiled |
+| Keys from content | A WPE pin bump changes the sources ccache hashes; ccache itself keys each object by its preprocessed source and flags, so one cache line per architecture serves every release |
 | Keep what passed, briefly; every upload names its retention | A pull request's bundles: 2 days. A release's: 1 day, until the Release has them |
 
 ## Robustness
 
 | Rule | Here |
 |---|---|
-| Pin what can move | Runner images (`ubuntu-24.04`, `ubuntu-24.04-arm`); actions by commit SHA, updated by Dependabot; `org.flatpak.Builder` by Flathub commit per architecture; WPE, Ruby and libyaml by version and SHA-256 |
+| Pin what can move | Runner images (`ubuntu-24.04`, `ubuntu-24.04-arm`); actions by commit SHA, updated by Dependabot; flatpak-builder by its release archive's SHA-256 per architecture; WPE, Ruby and libyaml by version and SHA-256 |
 | Survive a mirror outage | `baseapp.sh` `apt_install`: one retry through kernel.org's Ubuntu mirror (x86_64; kernel.org has no ubuntu-ports) |
 | Bound everything | A timeout on every job and on the build step; `WEBKIT_NINJA_LINK_MAX=1`, one WebKit link at a time in 16 GB; `packages` fails unless 25 GB of disk is free |
 | Fail loudly | `check_baseapp.py` before bundling; the bundle must be non-empty and under GitHub's 2 GiB asset limit; `release.yml` checks both architectures and their SHA-256s before it publishes, and a tag that exists already fails at its creation |

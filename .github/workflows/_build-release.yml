@@ -34,12 +34,10 @@ jobs:
             runner: ubuntu-24.04-arm
     permissions:
       contents: read
-      id-token: write   # the compiler cache (_cloud)
     uses: ./.github/workflows/_build.yml
     with:
       arch: ${{ matrix.arch }}
       runner: ${{ matrix.runner }}
-      access: write
       tag: ${{ inputs.tag }}
       # Only until the Release has them.
       retention-days: 1

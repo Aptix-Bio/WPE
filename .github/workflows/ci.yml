@@ -74,12 +74,10 @@ jobs:
             runner: ubuntu-24.04-arm
     permissions:
       contents: read
-      id-token: write
     uses: ./.github/workflows/_build.yml
     with:
       arch: ${{ matrix.arch }}
       runner: ${{ matrix.runner }}
-      access: quarantine
       # A pull request's bundles, to try before merging (Eclipse2's rule: two days).
       retention-days: 2
 

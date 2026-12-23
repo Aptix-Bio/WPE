@@ -5,9 +5,11 @@
 #
 # One architecture's BaseApp: built, checked and bundled, exactly as a release
 # builds it, so a pull request proves what its release will ship. The commands
-# are .github/scripts/baseapp.sh's, one phase a step. The compiler cache is
-# restored before the build and saved right after it, a failed or timed-out
-# build's too, so the next run continues where this one stopped (ci_runners.md).
+# are .github/scripts/baseapp.sh's, one phase a step. The compiler cache, in
+# GitHub's cache, is restored before the build and saved right after it, a
+# failed or timed-out build's too, so the next run continues where this one
+# stopped (ci_runners.md). A cache belongs to the ref that saved it: a pull
+# request reads its own and main's, and a release on main fills main's.
 on:
   workflow_call:
     inputs:
@@ -19,10 +21,6 @@ on:
         description: the runner image, pinned (ubuntu-24.04, ubuntu-24.04-arm)
         type: string
         required: true
-      access:
-        description: "the cache: `quarantine` for pull requests, `write` for a release (release.yml on main)"
-        type: string
-        default: quarantine
       tag:
         description: a release's tag (v2.54.2-1), which is built and names the bundle; empty for the caller's commit
         type: string
@@ -42,11 +40,9 @@ jobs:
     timeout-minutes: 345
     permissions:
       contents: read
-      id-token: write   # workload identity federation for the compiler cache (_cloud)
     env:
       ARCH: ${{ inputs.arch }}
       WPE_TAG: ${{ inputs.tag }}
-      ACCESS: ${{ inputs.access }}
     defaults:
       run:
         shell: bash
@@ -59,31 +55,26 @@ jobs:
         run: .github/scripts/baseapp.sh "$ARCH" packages
 
       # ── The compiler cache, before anything compiles ──
-      - id: cloud
-        uses: ./.github/actions/_cloud
+      # One entry per run, the newest of this architecture restored by prefix.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          access: ${{ inputs.access }}
-      - name: Restore the compiler cache
-        env:
-          WPE_GCS_TOKEN: ${{ steps.cloud.outputs.token }}
-        run: .github/scripts/baseapp.sh "$ARCH" cache-restore "$ACCESS"
+          path: _work/state/ccache
+          key: wpe-ccache-${{ inputs.arch }}-${{ github.run_id }}
+          restore-keys: wpe-ccache-${{ inputs.arch }}-
 
       # ── Build ──
       - name: Build
         id: build
         timeout-minutes: 300
         run: .github/scripts/baseapp.sh "$ARCH" build
-      # The token from before the build has expired by now: sign in again.
-      - id: cloud-again
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: always() && steps.build.outcome != 'skipped'
-        uses: ./.github/actions/_cloud
         with:
-          access: ${{ inputs.access }}
-      - name: Save the compiler cache
+          path: _work/state/ccache
+          key: wpe-ccache-${{ inputs.arch }}-${{ github.run_id }}
+      - name: Compiler cache statistics
         if: always() && steps.build.outcome != 'skipped'
-        env:
-          WPE_GCS_TOKEN: ${{ steps.cloud-again.outputs.token }}
-        run: .github/scripts/baseapp.sh "$ARCH" cache-save "$ACCESS"
+        run: .github/scripts/baseapp.sh "$ARCH" cache-stats
 
       # ── What it ships ──
       - name: Check
