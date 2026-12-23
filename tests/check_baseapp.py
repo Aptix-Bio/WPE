@@ -10,7 +10,7 @@ loudly):
 - its metadata names this BaseApp on the Freedesktop 26.08 runtime of the
   architecture it was built for;
 - libWPEWebKit-2.0.so.1 resolves to a file, stripped (a later module's cleanup
-  once deleted it and left its links: Iris-Core's Flatpak, 2026-11-14);
+  once deleted it and left its links: Iris Slide Viewer's Flatpak, 2026-11-14);
 - on aarch64 it is not marked for BTI, whose landing pads JavaScriptCore's
   interpreter lacks (SIGILL on its first indirect branch, measured 2026-11-14);
 - it and WPEWebProcess need no X11 or XCB library: Iris Slide Viewer is
@@ -33,7 +33,7 @@ LIBRARY = "files/lib/libWPEWebKit-2.0.so.1"
 WEB_PROCESS = "files/libexec/wpe-webkit-2.0/WPEWebProcess"
 PKG_CONFIG = ("wpe-webkit-2.0", "wpe-platform-2.0")
 HEADERS = "files/include/wpe-webkit-2.0"
-# Stripped, 2.54.2 is 132 MB on aarch64 (Iris-Core's Flatpak, 2026-11-14) and
+# Stripped, 2.54.2 is 132 MB on aarch64 (Iris Slide Viewer's Flatpak, 2026-11-14) and
 # 1.7 GB with its debug information: bounds that hold a release or two of growth.
 LIBRARY_BYTES = (40 << 20, 600 << 20)
 X11 = re.compile(r"\[(libX11|libxcb|libXext|libGLX)[^]]*\]")

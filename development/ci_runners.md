@@ -1,9 +1,8 @@
 # CI Runners — WPE WebKit BaseApp
 
-The rules this repository's runners follow, as Iris-Core applies them,
-restated here so this repository stands alone, each with where it lives in
-`.github/`. Read this
-before writing or changing a workflow.
+The rules this repository's runners follow, restated here so this repository
+stands alone, each with where it lives in `.github/`. Read this before writing
+or changing a workflow.
 
 This repository is public, partly so its standard GitHub-hosted runners are
 free (it holds nothing proprietary): 4
@@ -20,7 +19,7 @@ the same work twice: one WebKit build takes hours.
 | A new commit cancels its pull request's running run | `ci.yml` `concurrency` |
 | Serialize only what must be | `release.yml`: the `release` group on the `tag` job only |
 | Cheapest first | Both cells are Linux at the same price, so they run side by side; the package check's own tests run before either (`ci.yml` `tests`), since a broken check would pass a broken build |
-| Prove it locally first, and check that the local run can fail as the runner would | The manifest's aarch64 build was proven on an Arch Linux ARM machine (Iris-Core's Flatpak, 2026-11-14), where it also failed as a runner would: out of memory at three jobs, a BTI fault, a deleted library. x86_64 cannot be built locally there, so `tests/check_baseapp.py` asserts what matters directly on every build: the library a file and stripped, no BTI on aarch64, no X11, the headers and pkg-config files at the pinned version. Its rules are tested on fake folders (`tests/test_check_baseapp.py`) |
+| Prove it locally first, and check that the local run can fail as the runner would | The manifest's aarch64 build was proven on an Arch Linux ARM machine (Iris Slide Viewer's Flatpak, 2026-11-14), where it also failed as a runner would: out of memory at three jobs, a BTI fault, a deleted library. x86_64 cannot be built locally there, so `tests/check_baseapp.py` asserts what matters directly on every build: the library a file and stripped, no BTI on aarch64, no X11, the headers and pkg-config files at the pinned version. Its rules are tested on fake folders (`tests/test_check_baseapp.py`) |
 
 ## Workflows are modules
 
@@ -30,7 +29,7 @@ the same work twice: one WebKit build takes hours.
 | One reusable workflow per build, called per architecture | `_build.yml`, called by `ci.yml` and `_build-release.yml` once per architecture, with what differs as inputs (the release's tag, the bundle's retention) |
 | Tags are counted, never typed, so a release's name cannot be mistyped or reused | `release.yml`'s `tag` job tags `v<WPE version>-<build>`: the version the manifest pins, the build number one more than that version's highest tag (`.github/scripts/release_tag.sh`, tested by `tests/test_release_tag.py`) |
 | Commands in a script, not YAML | `.github/scripts/baseapp.sh`, one phase a step (`packages`, `build`, `cache-stats`, `check`, `bundle`); shellcheck-clean, runnable outside a runner |
-| Prebuilt over built | The Freedesktop SDK and its LLVM extension come prebuilt from Flathub, and flatpak-builder from this repository's release `flatpak-builder-1.4.12-1` (built once from upstream's source, since Flathub deletes its old builds); WPE is built here precisely so Iris-Core's builds get it prebuilt |
+| Prebuilt over built | The Freedesktop SDK and its LLVM extension come prebuilt from Flathub, and flatpak-builder from this repository's release `flatpak-builder-1.4.12-1` (built once from upstream's source, since Flathub deletes its old builds); WPE is built here precisely so Iris Slide Viewer's Flatpak builds get it prebuilt |
 
 ## Caches
 

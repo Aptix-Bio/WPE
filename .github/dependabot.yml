@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Aptix Bio. All rights reserved.
 # The actions' commit pins, proposed weekly as one pull request. WPE's own pin
-# moves with WebKit's security advisories instead (Iris-Core's PipelineRule_42).
+# moves with WebKit's security advisories instead: no distribution patches the
+# WPE this BaseApp carries, so each advisory naming a newer release moves it.
 version: 2
 updates:
   - package-ecosystem: github-actions

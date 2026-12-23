@@ -1,9 +1,8 @@
 # Copyright (c) 2026 Aptix Bio. All rights reserved.
 #
 # WPE WebKit with its WPEPlatform, built once per architecture as a Flatpak
-# BaseApp that Iris Slide Viewer's Flatpak builds on (Aptix-Bio/Iris-Core,
-# host/linux/flatpak). No Flatpak
-# runtime carries WPE, so building it here, on CI runners and only when its pin
+# BaseApp that Iris Slide Viewer's Flatpak builds on. No Flatpak runtime
+# carries WPE, so building it here, on CI runners and only when its pin
 # moves, keeps WebKit's hours-long compile out of every app build.
 #
 # Built by .github/workflows/_build.yml; locally, from this folder:
@@ -17,8 +16,9 @@ branch: '2.54'
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
-# The compiler: LLVM 23, Iris-Core's pinned LLVM's major, as GNOME builds WebKit
-# with Clang (gnome-build-meta's elements/sdk/webkitgtk.bst, read 2026-11-14).
+# The compiler: LLVM 23, the major Iris Slide Viewer itself is compiled with,
+# as GNOME builds WebKit with Clang (gnome-build-meta's
+# elements/sdk/webkitgtk.bst, read 2026-11-14).
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.llvm23
 # A BaseApp has no launcher or icon of its own, so nothing to compose.
@@ -75,7 +75,7 @@ modules:
       # Stripped in this module's own stage. Skipping debug processing instead
       # (no-debuginfo) left the library for a later module's stage to split,
       # and a later module's cleanup then took it as its own and deleted it
-      # (measured 2026-11-14, Iris-Core's Flatpak).
+      # (measured 2026-11-14, Iris Slide Viewer's Flatpak).
       strip: true
       env:
         # One link at a time, whatever --jobs allows: each of WebKit's takes
@@ -96,7 +96,7 @@ modules:
       - -DCMAKE_BUILD_TYPE=Release
       - -DPORT=WPE
       - -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON
-      # The app's own WPEPlatform (Iris-Core host/linux/hud_view.cpp) and the
+      # The app's own WPEPlatform (Iris Slide Viewer's window) and the
       # headless one.
       - -DENABLE_WPE_PLATFORM=ON
       - -DENABLE_WPE_PLATFORM_DRM=OFF

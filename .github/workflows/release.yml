@@ -11,7 +11,7 @@
 # retried with "Re-run failed jobs", which keeps the tag; "Re-run all jobs"
 # would count and tag again.
 #
-# Iris-Core's tools/bootstrap.py pins each bundle by its tag and SHA-256.
+# A consumer pins each bundle by its tag and SHA-256.
 on:
   workflow_dispatch:
 
